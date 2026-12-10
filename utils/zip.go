@@ -50,7 +50,7 @@ type ZipWriter struct {
 	exclude          []string
 	excludedFiles    map[string]bool
 	manifestFilePath string
-	zipWriter       *zip.Writer
+	zipWriter        *zip.Writer
 }
 
 type Include struct {
@@ -85,7 +85,13 @@ func (zw *ZipWriter) zipFile(path string, f os.FileInfo, err error) error {
 	defer file.Close()
 
 	fileName := strings.TrimPrefix(path, zw.src+"/")
-	if wr, err = zw.zipWriter.Create(fileName); err != nil {
+	header, err := zip.FileInfoHeader(f)
+	if err != nil {
+		return err
+	}
+	header.Name = fileName
+	header.Method = zip.Deflate
+	if wr, err = zw.zipWriter.CreateHeader(header); err != nil {
 		return err
 	}
 
