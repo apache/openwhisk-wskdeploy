@@ -35,6 +35,7 @@ import (
 	"github.com/apache/openwhisk-wskdeploy/wskderrors"
 	"github.com/apache/openwhisk-wskdeploy/wskprint"
 	"github.com/stretchr/testify/assert"
+	"gopkg.in/yaml.v2"
 )
 
 const (
@@ -998,17 +999,75 @@ func TestComposeActionsForLimits(t *testing.T) {
 
 	actions, err := p.ComposeActionsFromAllPackages(m, m.Filepath, whisk.KeyValue{}, map[string]PackageInputs{})
 	assert.Nil(t, err, fmt.Sprintf(TEST_ERROR_COMPOSE_ACTION_FAILURE, file))
+	assert.Len(t, actions, 3)
 
 	for i := 0; i < len(actions); i++ {
 		if actions[i].Action.Name == "hello1" {
 			assert.NotNil(t, actions[i].Action.Limits, "Expected limit section to not be empty but found it empty")
 			assert.Equal(t, 600000, *actions[i].Action.Limits.Timeout, "Failed to get Timeout")
+			assert.Nil(t, actions[i].Action.Limits.Concurrency)
 		} else if actions[i].Action.Name == "hello2" {
 			assert.NotNil(t, actions[i].Action.Limits, "Expected limit section to not be empty but found it empty")
 			assert.Equal(t, 180, *actions[i].Action.Limits.Timeout, "Failed to get Timeout")
 			assert.Equal(t, 128, *actions[i].Action.Limits.Memory, "Failed to get Memory")
 			assert.Equal(t, 1, *actions[i].Action.Limits.Logsize, "Failed to get Logsize")
+			if assert.NotNil(t, actions[i].Action.Limits.Concurrency) {
+				assert.Equal(t, 8, *actions[i].Action.Limits.Concurrency)
+			}
+		} else if actions[i].Action.Name == "hello3" {
+			if assert.NotNil(t, actions[i].Action.Limits) && assert.NotNil(t, actions[i].Action.Limits.Concurrency) {
+				assert.Equal(t, 4, *actions[i].Action.Limits.Concurrency)
+				assert.Nil(t, actions[i].Action.Limits.Timeout)
+				assert.Nil(t, actions[i].Action.Limits.Memory)
+				assert.Nil(t, actions[i].Action.Limits.Logsize)
+			}
 		}
+	}
+}
+
+func TestComposeActionConcurrency(t *testing.T) {
+	tests := []struct {
+		name        string
+		yaml        string
+		concurrency int
+		memory      int
+	}{
+		{"concurrency only", "concurrency: 4", 4, 0},
+		{"minimum", "concurrency: 1", 1, 0},
+		{"with memory", "concurrency: 8\nmemorySize: 256", 8, 256},
+		{"omitted", "memorySize: 256", 0, 256},
+		{"empty", "{}", 0, 0},
+		{"zero", "concurrency: 0", 0, 0},
+		{"negative with memory", "concurrency: -1\nmemorySize: 256", 0, 256},
+		{"namespace limit", "concurrentActivations: 10", 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var limits Limits
+			if err := yaml.UnmarshalStrict([]byte(tt.yaml), &limits); err != nil {
+				t.Fatal(err)
+			}
+			got := NewYAMLParser().composeActionLimits(limits)
+			if tt.concurrency == 0 && tt.memory == 0 {
+				assert.Nil(t, got)
+				return
+			}
+			if !assert.NotNil(t, got) {
+				return
+			}
+			if tt.concurrency == 0 {
+				assert.Nil(t, got.Concurrency)
+			} else if assert.NotNil(t, got.Concurrency) {
+				assert.Equal(t, tt.concurrency, *got.Concurrency)
+			}
+			if tt.memory == 0 {
+				assert.Nil(t, got.Memory)
+			} else if assert.NotNil(t, got.Memory) {
+				assert.Equal(t, tt.memory, *got.Memory)
+			}
+			assert.Nil(t, got.Timeout)
+			assert.Nil(t, got.Logsize)
+		})
 	}
 }
 

@@ -835,6 +835,14 @@ func (dm *YAMLParser) composeActionLimits(limits Limits) *whisk.Limits {
 				wskprint.PrintOpenWhiskWarning(warningString)
 
 			}
+		case LIMIT_VALUE_CONCURRENCY:
+			if limits.Concurrency == nil || *limits.Concurrency > 0 {
+				wsklimits.Concurrency = limits.Concurrency
+			} else {
+				warningString := wski18n.T(wski18n.ID_WARN_LIMIT_IGNORED_X_limit_X,
+					map[string]interface{}{wski18n.KEY_LIMIT: LIMIT_VALUE_CONCURRENCY})
+				wskprint.PrintOpenWhiskWarning(warningString)
+			}
 		case LIMIT_VALUE_LOG_SIZE:
 			if utils.LimitsLogsizeValidation(limits.Logsize) {
 				wsklimits.Logsize = limits.Logsize
@@ -846,7 +854,7 @@ func (dm *YAMLParser) composeActionLimits(limits Limits) *whisk.Limits {
 			}
 		}
 	}
-	if wsklimits.Timeout != nil || wsklimits.Memory != nil || wsklimits.Logsize != nil {
+	if wsklimits.Timeout != nil || wsklimits.Memory != nil || wsklimits.Logsize != nil || wsklimits.Concurrency != nil {
 		return wsklimits
 	}
 	return nil
