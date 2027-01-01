@@ -28,7 +28,12 @@ packages:
           timeout: 180
           memorySize: 128
           logSize: 1
+          concurrency: 8
           concurrentActivations: 10
           userInvocationRate: 50
           codeSize: 1024
           parameterSize: 128
+      hello3:
+        function: ../src/integration/helloworld/actions/hello.js
+        limits:
+          concurrency: 4

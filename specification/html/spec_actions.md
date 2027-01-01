@@ -143,6 +143,7 @@ my_awesome_action:
   limits:
     memorySize: 512 kB
     logSize: 5 MB
+    concurrency: 4
   annotations:
     require-whisk-auth: "my-auth-token"
 ```
@@ -253,6 +254,13 @@ following file extensions are recognized and will be run on the version of corre
   <td>48 MB</td>
   <td>[1, 48] MB<sup><a href="#limit-notes">3</a></sup></td>
   <td>The maximum size of the Action code.</td>
+</tr>
+<tr>
+  <td>concurrency</td>
+  <td>integer</td>
+  <td>1</td>
+  <td>Positive integer, up to the provider's configured maximum</td>
+  <td>The maximum number of concurrent activations of an Action within a single container.</td>
 </tr>
 <tr>
   <td>concurrentActivations</td>

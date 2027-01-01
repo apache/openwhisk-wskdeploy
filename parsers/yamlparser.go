@@ -61,6 +61,7 @@ const (
 	LIMIT_VALUE_TIMEOUT     = "timeout"
 	LIMIT_VALUE_MEMORY_SIZE = "memorySize"
 	LIMIT_VALUE_LOG_SIZE    = "logSize"
+	LIMIT_VALUE_CONCURRENCY = "concurrency"
 	// unsupported
 	LIMIT_VALUE_CONCURRENT_ACTIVATIONS = "concurrentActivations"
 	LIMIT_VALUE_USER_INVOCATION_RATE   = "userInvocationRate"
@@ -72,6 +73,7 @@ var LIMITS_SUPPORTED = [](string){
 	LIMIT_VALUE_TIMEOUT,
 	LIMIT_VALUE_MEMORY_SIZE,
 	LIMIT_VALUE_LOG_SIZE,
+	LIMIT_VALUE_CONCURRENCY,
 }
 
 var LIMITS_UNSUPPORTED = [](string){
@@ -123,6 +125,7 @@ type Limits struct {
 	Timeout               *int `yaml:"timeout,omitempty"`               //in ms, [100 ms,300000ms]
 	Memory                *int `yaml:"memorySize,omitempty"`            //in MB, [128 MB,512 MB]
 	Logsize               *int `yaml:"logSize,omitempty"`               //in MB, [0MB,10MB]
+	Concurrency           *int `yaml:"concurrency,omitempty"`           //per-container concurrent activations
 	ConcurrentActivations *int `yaml:"concurrentActivations,omitempty"` //not changeable via APIs
 	UserInvocationRate    *int `yaml:"userInvocationRate,omitempty"`    //not changeable via APIs
 	CodeSize              *int `yaml:"codeSize,omitempty"`              //not changeable via APIs
